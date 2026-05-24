@@ -216,7 +216,7 @@
     .info-table td:first-child {
       font-weight: 700;
       background-color: #fafcff;
-      width: 38%;
+      width: 35%;
       color: #1e4a76;
       border-right: 1px solid #e9eff6;
     }
@@ -281,18 +281,18 @@
       <div class="court-emblem">⚖️</div>
       <div class="title-text">
         <h1>Alberta Court Calendar</h1>
-        <p>Transir Public Safety | EMCS</p>
+        <p>Transit Public Safety | EMCS</p>
       </div>
     </div>
     <div class="badge-safe">
-      <span>✓</span> CHARACTER - COMPETENCE - COMMITMENT - COLLABORATION
+      <span>✓</span> CHARACTER-COMMITMENT-COMPETENCE-COLLABORATION
     </div>
   </div>
 
   <div class="input-panel">
     <div class="date-input-group">
       <div class="date-field">
-        <label>📅 Select issue date (offence date)</label>
+        <label>📅 Select issue date</label>
         <input type="date" id="searchDate">
       </div>
       <button class="btn-lookup" id="lookupBtn">🔍 Find court dates</button>
@@ -312,89 +312,265 @@
 
 <script>
   (function() {
-    // Complete calendar: April 27, 2026 → January 15, 2027
-    function dateYMD(year, month, day) {
-      return new Date(year, month, day, 12, 0, 0);
+    // ----- ALBERTA STATUTORY HOLIDAYS (2026-2027) -----
+    const statutoryHolidays = [
+      "2026-01-01", "2026-02-16", "2026-04-03", "2026-05-18", "2026-07-01",
+      "2026-08-03", "2026-09-07", "2026-09-30", "2026-10-12", "2026-11-11",
+      "2026-12-25", "2026-12-26", "2027-01-01", "2027-02-15", "2027-03-26",
+      "2027-05-24", "2027-07-01", "2027-08-02", "2027-09-06", "2027-09-30",
+      "2027-10-11", "2027-11-11", "2027-12-25", "2027-12-26"
+    ];
+
+    function isInBlackoutPeriod(date) {
+      const month = date.getMonth();
+      const day = date.getDate();
+      if (month === 11 && day >= 18) return true;
+      if (month === 0 && day <= 4) return true;
+      return false;
     }
 
-    const calendarData = [
-      { start: dateYMD(2026, 3, 27), end: dateYMD(2026, 3, 29), issueLabel: "Apr 27 - 29 2026", first: "May 25 - 27 2026", adultNotice: "Mon Jun 1 2026", youth: "Thu May 14 2026", community: "Tue May 19 2026" },
-      { start: dateYMD(2026, 3, 30), end: dateYMD(2026, 4, 3), issueLabel: "Apr 30 - May 3 2026", first: "May 28 - Jun 1 2026", adultNotice: "Mon Jun 8 2026", youth: "Thu May 14 2026", community: "Tue May 26 2026" },
-      { start: dateYMD(2026, 4, 4), end: dateYMD(2026, 4, 6), issueLabel: "May 4 - 6 2026", first: "Jun 22 - 24 2026", adultNotice: "Mon Jul 6 2026", youth: "Thu Jul 2 2026", community: "Tue May 26 2026" },
-      { start: dateYMD(2026, 4, 7), end: dateYMD(2026, 4, 10), issueLabel: "May 7 - 10 2026", first: "Jun 25 - 29 2026", adultNotice: "Mon Jul 13 2026", youth: "Thu Jul 2 2026", community: "Tue Jun 2 2026" },
-      { start: dateYMD(2026, 4, 11), end: dateYMD(2026, 4, 13), issueLabel: "May 11 - 13 2026", first: "Jun 29 - Jul 2 2026", adultNotice: "Mon Jul 13 2026", youth: "Thu Jul 2 2026", community: "Tue Jun 2 2026" },
-      { start: dateYMD(2026, 4, 14), end: dateYMD(2026, 4, 17), issueLabel: "May 14 - 17 2026", first: "Jul 2 - 6 2026", adultNotice: "Mon Jul 20 2026", youth: "Thu Jul 2 2026", community: "Tue Jun 9 2026" },
-      { start: dateYMD(2026, 4, 18), end: dateYMD(2026, 4, 20), issueLabel: "May 18 - 20 2026", first: "Jul 6 - 8 2026", adultNotice: "Mon Jul 20 2026", youth: "Thu Jul 2 2026", community: "Tue Jun 9 2026" },
-      { start: dateYMD(2026, 4, 21), end: dateYMD(2026, 4, 24), issueLabel: "May 21 - 24 2026", first: "Jul 9 - 13 2026", adultNotice: "Mon Jul 27 2026", youth: "Thu Jul 2 2026", community: "Tue Jun 16 2026" },
-      { start: dateYMD(2026, 4, 25), end: dateYMD(2026, 4, 27), issueLabel: "May 25 - 27 2026", first: "Jul 13 - 15 2026", adultNotice: "Mon Jul 27 2026", youth: "Thu Jul 2 2026", community: "Tue Jun 16 2026" },
-      { start: dateYMD(2026, 4, 28), end: dateYMD(2026, 4, 31), issueLabel: "May 28 - 31 2026", first: "Jul 16 - 20 2026", adultNotice: "Wed Aug 5 2026", youth: "Thu Jul 2 2026", community: "Tue Jun 23 2026" },
-      { start: dateYMD(2026, 5, 1), end: dateYMD(2026, 5, 3), issueLabel: "Jun 1 - 3 2026", first: "Jul 20 - 22 2026", adultNotice: "Wed Aug 5 2026", youth: "Thu Aug 6 2026", community: "Tue Jun 23 2026" },
-      { start: dateYMD(2026, 5, 4), end: dateYMD(2026, 5, 7), issueLabel: "Jun 4 - 7 2026", first: "Jul 23 - 27 2026", adultNotice: "Mon Aug 10 2026", youth: "Thu Aug 6 2026", community: "Tue Jun 30 2026" },
-      { start: dateYMD(2026, 5, 8), end: dateYMD(2026, 5, 10), issueLabel: "Jun 8 - 10 2026", first: "Jul 27 - 29 2026", adultNotice: "Mon Aug 10 2026", youth: "Thu Aug 6 2026", community: "Tue Jun 30 2026" },
-      { start: dateYMD(2026, 5, 11), end: dateYMD(2026, 5, 14), issueLabel: "Jun 11 - 14 2026", first: "Jul 30 - Aug 4 2026", adultNotice: "Mon Aug 17 2026", youth: "Thu Aug 6 2026", community: "Tue Jul 7 2026" },
-      { start: dateYMD(2026, 5, 15), end: dateYMD(2026, 5, 17), issueLabel: "Jun 15 - 17 2026", first: "Aug 4 - 6 2026", adultNotice: "Mon Aug 17 2026", youth: "Thu Aug 6 2026", community: "Tue Jul 7 2026" },
-      { start: dateYMD(2026, 5, 18), end: dateYMD(2026, 5, 21), issueLabel: "Jun 18 - 21 2026", first: "Aug 6 - 10 2026", adultNotice: "Mon Aug 24 2026", youth: "Thu Aug 6 2026", community: "Tue Jul 14 2026" },
-      { start: dateYMD(2026, 5, 22), end: dateYMD(2026, 5, 24), issueLabel: "Jun 22 - 24 2026", first: "Aug 10 - 12 2026", adultNotice: "Mon Aug 24 2026", youth: "Thu Aug 6 2026", community: "Tue Jul 14 2026" },
-      { start: dateYMD(2026, 5, 25), end: dateYMD(2026, 5, 28), issueLabel: "Jun 25 - 28 2026", first: "Aug 13 - 17 2026", adultNotice: "Mon Aug 31 2026", youth: "Thu Aug 6 2026", community: "Tue Jul 21 2026" },
-      { start: dateYMD(2026, 5, 29), end: dateYMD(2026, 6, 1), issueLabel: "Jun 29 - Jul 1 2026", first: "Aug 17 - 19 2026", adultNotice: "Mon Aug 31 2026", youth: "Thu Aug 6 2026", community: "Tue Jul 21 2026" },
-      { start: dateYMD(2026, 6, 2), end: dateYMD(2026, 6, 5), issueLabel: "Jul 2 - 5 2026", first: "Aug 20 - 24 2026", adultNotice: "Wed Sep 9 2026", youth: "Thu Sep 3 2026", community: "Tue Jul 28 2026" },
-      { start: dateYMD(2026, 6, 6), end: dateYMD(2026, 6, 8), issueLabel: "Jul 6 - 8 2026", first: "Aug 24 - 26 2026", adultNotice: "Wed Sep 9 2026", youth: "Thu Sep 3 2026", community: "Tue Jul 28 2026" },
-      { start: dateYMD(2026, 6, 9), end: dateYMD(2026, 6, 12), issueLabel: "Jul 9 - 12 2026", first: "Aug 27 - 31 2026", adultNotice: "Mon Sep 14 2026", youth: "Thu Sep 3 2026", community: "Tue Aug 4 2026" },
-      { start: dateYMD(2026, 6, 13), end: dateYMD(2026, 6, 15), issueLabel: "Jul 13 - 15 2026", first: "Aug 31 - Sep 2 2026", adultNotice: "Mon Sep 14 2026", youth: "Thu Sep 3 2026", community: "Tue Aug 4 2026" },
-      { start: dateYMD(2026, 6, 16), end: dateYMD(2026, 6, 19), issueLabel: "Jul 16 - 19 2026", first: "Sep 3 - 8 2026", adultNotice: "Mon Sep 21 2026", youth: "Thu Sep 3 2026", community: "Tue Aug 11 2026" },
-      { start: dateYMD(2026, 6, 20), end: dateYMD(2026, 6, 22), issueLabel: "Jul 20 - 22 2026", first: "Sep 8 - 10 2026", adultNotice: "Mon Sep 21 2026", youth: "Thu Sep 3 2026", community: "Tue Aug 11 2026" },
-      { start: dateYMD(2026, 6, 23), end: dateYMD(2026, 6, 26), issueLabel: "Jul 23 - 26 2026", first: "Sep 10 - 14 2026", adultNotice: "Mon Sep 28 2026", youth: "Thu Sep 3 2026", community: "Tue Aug 18 2026" },
-      { start: dateYMD(2026, 6, 27), end: dateYMD(2026, 6, 29), issueLabel: "Jul 27 - 29 2026", first: "Sep 14 - 16 2026", adultNotice: "Mon Sep 28 2026", youth: "Thu Sep 3 2026", community: "Tue Aug 18 2026" },
-      { start: dateYMD(2026, 6, 30), end: dateYMD(2026, 7, 2), issueLabel: "Jul 30 - Aug 2 2026", first: "Sep 17 - 21 2026", adultNotice: "Mon Oct 5 2026", youth: "Thu Sep 3 2026", community: "Tue Aug 25 2026" },
-      { start: dateYMD(2026, 7, 3), end: dateYMD(2026, 7, 5), issueLabel: "Aug 3 - 5 2026", first: "Sep 21 - 23 2026", adultNotice: "Mon Oct 5 2026", youth: "Thu Oct 1 2026", community: "Tue Aug 25 2026" },
-      { start: dateYMD(2026, 7, 6), end: dateYMD(2026, 7, 9), issueLabel: "Aug 6 - 9 2026", first: "Sep 24 - 28 2026", adultNotice: "Wed Oct 14 2026", youth: "Thu Oct 1 2026", community: "Tue Sep 1 2026" },
-      { start: dateYMD(2026, 7, 10), end: dateYMD(2026, 7, 12), issueLabel: "Aug 10 - 12 2026", first: "Sep 28 - Oct 1 2026", adultNotice: "Wed Oct 14 2026", youth: "Thu Oct 1 2026", community: "Tue Sep 1 2026" },
-      { start: dateYMD(2026, 7, 13), end: dateYMD(2026, 7, 16), issueLabel: "Aug 13 - 16 2026", first: "Oct 1 - 5 2026", adultNotice: "Mon Oct 19 2026", youth: "Thu Oct 1 2026", community: "Tue Sep 8 2026" },
-      { start: dateYMD(2026, 7, 17), end: dateYMD(2026, 7, 19), issueLabel: "Aug 17 - 19 2026", first: "Oct 5 - 7 2026", adultNotice: "Mon Oct 19 2026", youth: "Thu Oct 1 2026", community: "Tue Sep 8 2026" },
-      { start: dateYMD(2026, 7, 20), end: dateYMD(2026, 7, 23), issueLabel: "Aug 20 - 23 2026", first: "Oct 8 - 13 2026", adultNotice: "Mon Oct 26 2026", youth: "Thu Oct 1 2026", community: "Tue Sep 15 2026" },
-      { start: dateYMD(2026, 7, 24), end: dateYMD(2026, 7, 26), issueLabel: "Aug 24 - 26 2026", first: "Oct 13 - 15 2026", adultNotice: "Mon Oct 26 2026", youth: "Thu Oct 1 2026", community: "Tue Sep 15 2026" },
-      { start: dateYMD(2026, 7, 27), end: dateYMD(2026, 7, 30), issueLabel: "Aug 27 - 30 2026", first: "Oct 15 - 19 2026", adultNotice: "Mon Nov 2 2026", youth: "Thu Oct 1 2026", community: "Tue Sep 22 2026" },
-      { start: dateYMD(2026, 7, 31), end: dateYMD(2026, 8, 2), issueLabel: "Aug 31 - Sep 2 2026", first: "Oct 19 - 21 2026", adultNotice: "Mon Nov 2 2026", youth: "Thu Oct 1 2026", community: "Tue Sep 22 2026" },
-      { start: dateYMD(2026, 8, 3), end: dateYMD(2026, 8, 6), issueLabel: "Sep 3 - 6 2026", first: "Oct 22 - 26 2026", adultNotice: "Mon Nov 9 2026", youth: "Thu Nov 5 2026", community: "Tue Sep 29 2026" },
-      { start: dateYMD(2026, 8, 7), end: dateYMD(2026, 8, 9), issueLabel: "Sep 7 - 9 2026", first: "Oct 26 - 28 2026", adultNotice: "Mon Nov 9 2026", youth: "Thu Nov 5 2026", community: "Tue Sep 29 2026" },
-      { start: dateYMD(2026, 8, 10), end: dateYMD(2026, 8, 13), issueLabel: "Sep 10 - 13 2026", first: "Oct 29 - Nov 2 2026", adultNotice: "Mon Nov 16 2026", youth: "Thu Nov 5 2026", community: "Tue Oct 6 2026" },
-      { start: dateYMD(2026, 8, 14), end: dateYMD(2026, 8, 16), issueLabel: "Sep 14 - 16 2026", first: "Nov 2 - 4 2026", adultNotice: "Mon Nov 16 2026", youth: "Thu Nov 5 2026", community: "Tue Oct 6 2026" },
-      { start: dateYMD(2026, 8, 17), end: dateYMD(2026, 8, 20), issueLabel: "Sep 17 - 20 2026", first: "Nov 5 - 9 2026", adultNotice: "Mon Nov 23 2026", youth: "Thu Nov 5 2026", community: "Tue Oct 13 2026" },
-      { start: dateYMD(2026, 8, 21), end: dateYMD(2026, 8, 23), issueLabel: "Sep 21 - 23 2026", first: "Nov 9 - 12 2026", adultNotice: "Mon Nov 23 2026", youth: "Thu Nov 5 2026", community: "Tue Oct 13 2026" },
-      { start: dateYMD(2026, 8, 24), end: dateYMD(2026, 8, 27), issueLabel: "Sep 24 - 27 2026", first: "Nov 12 - 16 2026", adultNotice: "Mon Nov 30 2026", youth: "Thu Nov 5 2026", community: "Tue Oct 20 2026" },
-      { start: dateYMD(2026, 8, 28), end: dateYMD(2026, 8, 30), issueLabel: "Sep 28 - 30 2026", first: "Nov 16 - 18 2026", adultNotice: "Mon Nov 30 2026", youth: "Thu Nov 5 2026", community: "Tue Oct 20 2026" },
-      { start: dateYMD(2026, 9, 1), end: dateYMD(2026, 9, 4), issueLabel: "Oct 1 - 4 2026", first: "Nov 19 - 23 2026", adultNotice: "Mon Dec 7 2026", youth: "Thu Dec 3 2026", community: "Tue Oct 27 2026" },
-      { start: dateYMD(2026, 9, 5), end: dateYMD(2026, 9, 7), issueLabel: "Oct 5 - 7 2026", first: "Nov 23 - 25 2026", adultNotice: "Mon Dec 7 2026", youth: "Thu Dec 3 2026", community: "Tue Oct 27 2026" },
-      { start: dateYMD(2026, 9, 8), end: dateYMD(2026, 9, 11), issueLabel: "Oct 8 - 11 2026", first: "Nov 26 - 30 2026", adultNotice: "Mon Dec 14 2026", youth: "Thu Dec 3 2026", community: "Tue Nov 3 2026" },
-      { start: dateYMD(2026, 9, 12), end: dateYMD(2026, 9, 14), issueLabel: "Oct 12 - 14 2026", first: "Nov 30 - Dec 2 2026", adultNotice: "Mon Dec 14 2026", youth: "Thu Dec 3 2026", community: "Tue Nov 3 2026" },
-      { start: dateYMD(2026, 9, 15), end: dateYMD(2026, 9, 18), issueLabel: "Oct 15 - 18 2026", first: "Dec 3 - 7 2026", adultNotice: "Mon Jan 4 2027", youth: "Thu Dec 3 2026", community: "Tue Nov 10 2026" },
-      { start: dateYMD(2026, 9, 19), end: dateYMD(2026, 9, 21), issueLabel: "Oct 19 - 21 2026", first: "Dec 7 - 9 2026", adultNotice: "Mon Jan 4 2027", youth: "Thu Dec 3 2026", community: "Tue Nov 10 2026" },
-      { start: dateYMD(2026, 9, 22), end: dateYMD(2026, 9, 25), issueLabel: "Oct 22 - 25 2026", first: "Dec 10 - 14 2026", adultNotice: "Mon Jan 4 2027", youth: "Thu Dec 3 2026", community: "Tue Nov 17 2026" },
-      { start: dateYMD(2026, 9, 26), end: dateYMD(2026, 9, 28), issueLabel: "Oct 26 - 28 2026", first: "Dec 14 - 16 2026", adultNotice: "Mon Jan 4 2027", youth: "Thu Dec 3 2026", community: "Tue Nov 17 2026" },
-      { start: dateYMD(2026, 9, 29), end: dateYMD(2026, 10, 1), issueLabel: "Oct 29 - Nov 1 2026", first: "Dec 17 - Jan 4 2027", adultNotice: "Mon Jan 18 2027", youth: "Thu Dec 3 2026", community: "Tue Nov 24 2026" },
-      { start: dateYMD(2026, 10, 2), end: dateYMD(2026, 10, 4), issueLabel: "Nov 2 - 4 2026", first: "Jan 4 - 6 2027", adultNotice: "Mon Jan 18 2027", youth: "Thu Jan 7 2027", community: "Tue Nov 24 2026" },
-      { start: dateYMD(2026, 10, 5), end: dateYMD(2026, 10, 8), issueLabel: "Nov 5 - 8 2026", first: "Jan 4 - 6 2027", adultNotice: "Mon Jan 18 2027", youth: "Thu Jan 7 2027", community: "Tue Dec 1 2026" },
-      { start: dateYMD(2026, 10, 9), end: dateYMD(2026, 10, 11), issueLabel: "Nov 9 - 11 2026", first: "Jan 4 - 6 2027", adultNotice: "Mon Jan 18 2027", youth: "Thu Jan 7 2027", community: "Tue Dec 1 2026" },
-      { start: dateYMD(2026, 10, 12), end: dateYMD(2026, 10, 15), issueLabel: "Nov 12 - 15 2026", first: "Jan 4 - 6 2027", adultNotice: "Mon Jan 18 2027", youth: "Thu Jan 7 2027", community: "Tue Dec 8 2026" },
-      { start: dateYMD(2026, 10, 16), end: dateYMD(2026, 10, 18), issueLabel: "Nov 16 - 18 2026", first: "Jan 4 - 6 2027", adultNotice: "Mon Jan 18 2027", youth: "Thu Jan 7 2027", community: "Tue Dec 8 2026" },
-      { start: dateYMD(2026, 10, 19), end: dateYMD(2026, 10, 22), issueLabel: "Nov 19 - 22 2026", first: "Jan 7 - 11 2027", adultNotice: "Mon Jan 25 2027", youth: "Thu Jan 7 2027", community: "Tue Dec 15 2026" },
-      { start: dateYMD(2026, 10, 23), end: dateYMD(2026, 10, 25), issueLabel: "Nov 23 - 25 2026", first: "Jan 11 - 13 2027", adultNotice: "Mon Jan 25 2027", youth: "Thu Jan 7 2027", community: "Tue Dec 15 2026" },
-      { start: dateYMD(2026, 10, 26), end: dateYMD(2026, 10, 29), issueLabel: "Nov 26 - 29 2026", first: "Jan 14 - 18 2027", adultNotice: "Mon Feb 1 2027", youth: "Thu Jan 7 2027", community: "Tue Jan 5 2027" },
-      { start: dateYMD(2026, 10, 30), end: dateYMD(2026, 11, 2), issueLabel: "Nov 30 - Dec 2 2026", first: "Jan 18 - 20 2027", adultNotice: "Mon Feb 1 2027", youth: "Thu Jan 7 2027", community: "Tue Jan 5 2027" },
-      { start: dateYMD(2026, 11, 3), end: dateYMD(2026, 11, 6), issueLabel: "Dec 3 - 6 2026", first: "Jan 21 - 25 2027", adultNotice: "Mon Feb 8 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 5 2027" },
-      { start: dateYMD(2026, 11, 7), end: dateYMD(2026, 11, 9), issueLabel: "Dec 7 - 9 2026", first: "Jan 25 - 27 2027", adultNotice: "Mon Feb 8 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 5 2027" },
-      { start: dateYMD(2026, 11, 10), end: dateYMD(2026, 11, 13), issueLabel: "Dec 10 - 13 2026", first: "Jan 28 - Feb 1 2027", adultNotice: "Wed Feb 17 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 5 2027" },
-      { start: dateYMD(2026, 11, 14), end: dateYMD(2026, 11, 16), issueLabel: "Dec 14 - 16 2026", first: "Feb 1 - 3 2027", adultNotice: "Wed Feb 17 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 5 2027" },
-      { start: dateYMD(2026, 11, 17), end: dateYMD(2026, 11, 20), issueLabel: "Dec 17 - 20 2026", first: "Feb 4 - 8 2027", adultNotice: "Mon Feb 22 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 12 2027" },
-      { start: dateYMD(2026, 11, 21), end: dateYMD(2026, 11, 23), issueLabel: "Dec 21 - 23 2026", first: "Feb 8 - 10 2027", adultNotice: "Mon Feb 22 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 12 2027" },
-      { start: dateYMD(2026, 11, 24), end: dateYMD(2026, 11, 27), issueLabel: "Dec 24 - 27 2026", first: "Feb 11 - 16 2027", adultNotice: "Mon Mar 1 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 19 2027" },
-      { start: dateYMD(2026, 11, 28), end: dateYMD(2026, 11, 30), issueLabel: "Dec 28 - 30 2026", first: "Feb 17 - 19 2027", adultNotice: "Mon Mar 1 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 19 2027" },
-      { start: dateYMD(2026, 11, 31), end: dateYMD(2027, 0, 3), issueLabel: "Dec 31 - Jan 3 2027", first: "Feb 18 - 22 2027", adultNotice: "Mon Mar 8 2027", youth: "Thu Feb 4 2027", community: "Tue Jan 26 2027" },
-      { start: dateYMD(2027, 0, 4), end: dateYMD(2027, 0, 6), issueLabel: "Jan 4 - 6 2027", first: "Feb 22 - 24 2027", adultNotice: "Mon Mar 8 2027", youth: "Thu Mar 4 2027", community: "Tue Jan 26 2027" },
-      { start: dateYMD(2027, 0, 7), end: dateYMD(2027, 0, 10), issueLabel: "Jan 7 - 10 2027", first: "Feb 25 - Mar 1 2027", adultNotice: "Mon Mar 15 2027", youth: "Thu Mar 4 2027", community: "Tue Feb 2 2027" },
-      { start: dateYMD(2027, 0, 11), end: dateYMD(2027, 0, 13), issueLabel: "Jan 11 - 13 2027", first: "Mar 1 - 3 2027", adultNotice: "Mon Mar 15 2027", youth: "Thu Mar 4 2027", community: "Tue Feb 2 2027" },
-      { start: dateYMD(2027, 0, 14), end: dateYMD(2027, 0, 15), issueLabel: "Jan 14 - 15 2027", first: "Mar 4 - 8 2027", adultNotice: "Mon Mar 22 2027", youth: "Thu Mar 4 2027", community: "Tue Feb 9 2027" }
+    function isWeekend(date) {
+      const day = date.getDay();
+      return day === 0 || day === 6;
+    }
+
+    function isHoliday(date) {
+      const dateStr = date.toISOString().split('T')[0];
+      return statutoryHolidays.includes(dateStr);
+    }
+
+    function isCourtDay(date) {
+      return !isWeekend(date) && !isHoliday(date) && !isInBlackoutPeriod(date);
+    }
+
+    function nextValidCourtDay(startDate) {
+      const result = new Date(startDate);
+      while (!isCourtDay(result)) {
+        result.setDate(result.getDate() + 1);
+      }
+      return result;
+    }
+
+    function formatDate(date) {
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${days[date.getDay()]} ${months[date.getMonth()]} ${date.getDate()} ${date.getFullYear()}`;
+    }
+
+    function formatDateRange(startDate, endDate) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      if (startDate.getMonth() === endDate.getMonth()) {
+        return `${months[startDate.getMonth()]} ${startDate.getDate()} - ${endDate.getDate()} ${endDate.getFullYear()}`;
+      } else {
+        return `${months[startDate.getMonth()]} ${startDate.getDate()} - ${months[endDate.getMonth()]} ${endDate.getDate()} ${endDate.getFullYear()}`;
+      }
+    }
+
+    // ----- RULE 1: First Appearance (Adult) -----
+    // Min 6 weeks (42 days), Max 8 weeks (56 days), any weekday
+    function calculateFirstAppearance(offenseDate) {
+      const minDate = new Date(offenseDate);
+      minDate.setDate(offenseDate.getDate() + 42);  // 6 weeks
+      
+      const maxDate = new Date(offenseDate);
+      maxDate.setDate(offenseDate.getDate() + 56);  // 8 weeks
+      
+      // Find first valid court day within the range
+      let candidate = new Date(minDate);
+      while (candidate <= maxDate) {
+        if (isCourtDay(candidate)) {
+          // Return a 3-day range starting from this date
+          let endDate = new Date(candidate);
+          endDate.setDate(candidate.getDate() + 2);
+          // Ensure end date is also a valid court day (move forward if needed)
+          while (!isCourtDay(endDate)) {
+            endDate.setDate(endDate.getDate() + 1);
+          }
+          return formatDateRange(candidate, endDate);
+        }
+        candidate.setDate(candidate.getDate() + 1);
+      }
+      
+      // Fallback: find nearest valid court day after minDate
+      let fallback = nextValidCourtDay(minDate);
+      let endDate = new Date(fallback);
+      endDate.setDate(fallback.getDate() + 2);
+      while (!isCourtDay(endDate)) {
+        endDate.setDate(endDate.getDate() + 1);
+      }
+      return formatDateRange(fallback, endDate);
+    }
+
+    // ----- RULE 2: Appearance Notice (Adult) -----
+    // Min 8 weeks (56 days), Max 10 weeks (70 days), Monday or Wednesday only
+    function calculateAppearanceNotice(offenseDate) {
+      const minDate = new Date(offenseDate);
+      minDate.setDate(offenseDate.getDate() + 56);
+      const maxDate = new Date(offenseDate);
+      maxDate.setDate(offenseDate.getDate() + 70);
+      
+      let candidate = new Date(minDate);
+      while (candidate <= maxDate) {
+        const dayOfWeek = candidate.getDay();
+        if ((dayOfWeek === 1 || dayOfWeek === 3) && isCourtDay(candidate)) {
+          return formatDate(candidate);
+        }
+        candidate.setDate(candidate.getDate() + 1);
+      }
+      
+      return formatDate(nextValidCourtDay(minDate));
+    }
+
+    // ----- RULE 3: Youth FAC & Appearance Notice -----
+    // Min 6 weeks (42 days), Max 10 weeks (70 days), FIRST THURSDAY of each month
+    function calculateYouthDate(offenseDate) {
+      const minDate = new Date(offenseDate);
+      minDate.setDate(offenseDate.getDate() + 42);
+      const maxDate = new Date(offenseDate);
+      maxDate.setDate(offenseDate.getDate() + 70);
+
+      let year = minDate.getFullYear();
+      let month = minDate.getMonth();
+      
+      while (true) {
+        const firstOfMonth = new Date(year, month, 1);
+        if (firstOfMonth > maxDate) break;
+        
+        // Find first Thursday of this month (Thursday = 4)
+        const daysUntilThursday = (4 - firstOfMonth.getDay() + 7) % 7;
+        const firstThursday = new Date(year, month, 1 + daysUntilThursday);
+        
+        if (firstThursday >= minDate && firstThursday <= maxDate && isCourtDay(firstThursday)) {
+          return formatDate(firstThursday);
+        }
+        
+        month++;
+        if (month > 11) {
+          month = 0;
+          year++;
+        }
+      }
+      
+      return formatDate(nextValidCourtDay(minDate));
+    }
+
+    // ----- RULE 4: Community Court -----
+    // Min 5 weeks (35 days), Max 8 weeks (56 days), Tuesday only
+    function calculateCommunityCourt(offenseDate) {
+      const minDate = new Date(offenseDate);
+      minDate.setDate(offenseDate.getDate() + 35);
+      const maxDate = new Date(offenseDate);
+      maxDate.setDate(offenseDate.getDate() + 56);
+      
+      let candidate = new Date(minDate);
+      while (candidate <= maxDate) {
+        if (candidate.getDay() === 2 && isCourtDay(candidate)) {
+          return formatDate(candidate);
+        }
+        candidate.setDate(candidate.getDate() + 1);
+      }
+      
+      let fallback = new Date(minDate);
+      while (fallback.getDay() !== 2 || !isCourtDay(fallback)) {
+        fallback.setDate(fallback.getDate() + 1);
+      }
+      return formatDate(fallback);
+    }
+
+    // Issue date ranges (from specimen calendar)
+    const issueRanges = [
+      { start: [2026, 4, 4], end: [2026, 4, 6] },      // May 4-6
+      { start: [2026, 4, 7], end: [2026, 4, 10] },     // May 7-10
+      { start: [2026, 4, 11], end: [2026, 4, 13] },    // May 11-13
+      { start: [2026, 4, 14], end: [2026, 4, 17] },    // May 14-17
+      { start: [2026, 4, 18], end: [2026, 4, 20] },    // May 18-20
+      { start: [2026, 4, 21], end: [2026, 4, 24] },    // May 21-24
+      { start: [2026, 4, 25], end: [2026, 4, 27] },    // May 25-27
+      { start: [2026, 4, 28], end: [2026, 4, 31] },    // May 28-31
+      { start: [2026, 5, 1], end: [2026, 5, 3] },      // Jun 1-3
+      { start: [2026, 5, 4], end: [2026, 5, 7] },      // Jun 4-7
+      { start: [2026, 5, 8], end: [2026, 5, 10] },     // Jun 8-10
+      { start: [2026, 5, 11], end: [2026, 5, 14] },    // Jun 11-14
+      { start: [2026, 5, 15], end: [2026, 5, 17] },    // Jun 15-17
+      { start: [2026, 5, 18], end: [2026, 5, 21] },    // Jun 18-21
+      { start: [2026, 5, 22], end: [2026, 5, 24] },    // Jun 22-24
+      { start: [2026, 5, 25], end: [2026, 5, 28] },    // Jun 25-28
+      { start: [2026, 5, 29], end: [2026, 6, 1] },     // Jun 29-Jul 1
+      { start: [2026, 6, 2], end: [2026, 6, 5] },      // Jul 2-5
+      { start: [2026, 6, 6], end: [2026, 6, 8] },      // Jul 6-8
+      { start: [2026, 6, 9], end: [2026, 6, 12] },     // Jul 9-12
+      { start: [2026, 6, 13], end: [2026, 6, 15] },    // Jul 13-15
+      { start: [2026, 6, 16], end: [2026, 6, 19] },    // Jul 16-19
+      { start: [2026, 6, 20], end: [2026, 6, 22] },    // Jul 20-22
+      { start: [2026, 6, 23], end: [2026, 6, 26] },    // Jul 23-26
+      { start: [2026, 6, 27], end: [2026, 6, 29] },    // Jul 27-29
+      { start: [2026, 6, 30], end: [2026, 7, 2] },     // Jul 30-Aug 2
+      { start: [2026, 7, 3], end: [2026, 7, 5] },      // Aug 3-5
+      { start: [2026, 7, 6], end: [2026, 7, 9] },      // Aug 6-9
+      { start: [2026, 7, 10], end: [2026, 7, 12] },    // Aug 10-12
+      { start: [2026, 7, 13], end: [2026, 7, 16] },    // Aug 13-16
+      { start: [2026, 7, 17], end: [2026, 7, 19] },    // Aug 17-19
+      { start: [2026, 7, 20], end: [2026, 7, 23] },    // Aug 20-23
+      { start: [2026, 7, 24], end: [2026, 7, 26] },    // Aug 24-26
+      { start: [2026, 7, 27], end: [2026, 7, 30] },    // Aug 27-30
+      { start: [2026, 7, 31], end: [2026, 8, 2] },     // Aug 31-Sep 2
+      { start: [2026, 8, 3], end: [2026, 8, 6] },      // Sep 3-6
+      { start: [2026, 8, 7], end: [2026, 8, 9] },      // Sep 7-9
+      { start: [2026, 8, 10], end: [2026, 8, 13] },    // Sep 10-13
+      { start: [2026, 8, 14], end: [2026, 8, 16] },    // Sep 14-16
+      { start: [2026, 8, 17], end: [2026, 8, 20] },    // Sep 17-20
+      { start: [2026, 8, 21], end: [2026, 8, 23] },    // Sep 21-23
+      { start: [2026, 8, 24], end: [2026, 8, 27] },    // Sep 24-27
+      { start: [2026, 8, 28], end: [2026, 8, 30] },    // Sep 28-30
+      { start: [2026, 9, 1], end: [2026, 9, 4] },      // Oct 1-4
+      { start: [2026, 9, 5], end: [2026, 9, 7] },      // Oct 5-7
+      { start: [2026, 9, 8], end: [2026, 9, 11] },     // Oct 8-11
+      { start: [2026, 9, 12], end: [2026, 9, 14] },    // Oct 12-14
+      { start: [2026, 9, 15], end: [2026, 9, 18] },    // Oct 15-18
+      { start: [2026, 9, 19], end: [2026, 9, 21] },    // Oct 19-21
+      { start: [2026, 9, 22], end: [2026, 9, 25] },    // Oct 22-25
+      { start: [2026, 9, 26], end: [2026, 9, 28] },    // Oct 26-28
+      { start: [2026, 9, 29], end: [2026, 10, 1] },    // Oct 29-Nov 1
+      { start: [2026, 10, 2], end: [2026, 10, 4] },    // Nov 2-4
+      { start: [2026, 10, 5], end: [2026, 10, 8] },    // Nov 5-8
+      { start: [2026, 10, 9], end: [2026, 10, 11] },   // Nov 9-11
+      { start: [2026, 10, 12], end: [2026, 10, 15] },  // Nov 12-15
+      { start: [2026, 10, 16], end: [2026, 10, 18] },  // Nov 16-18
+      { start: [2026, 10, 19], end: [2026, 10, 22] },  // Nov 19-22
+      { start: [2026, 10, 23], end: [2026, 10, 25] },  // Nov 23-25
+      { start: [2026, 10, 26], end: [2026, 10, 29] },  // Nov 26-29
+      { start: [2026, 10, 30], end: [2026, 11, 2] },   // Nov 30-Dec 2
+      { start: [2026, 11, 3], end: [2026, 11, 6] },    // Dec 3-6
+      { start: [2026, 11, 7], end: [2026, 11, 9] },    // Dec 7-9
+      { start: [2026, 11, 10], end: [2026, 11, 13] },  // Dec 10-13
+      { start: [2026, 11, 14], end: [2026, 11, 16] },  // Dec 14-16
+      { start: [2026, 11, 17], end: [2026, 11, 20] },  // Dec 17-20
+      { start: [2026, 11, 21], end: [2026, 11, 23] },  // Dec 21-23
+      { start: [2026, 11, 24], end: [2026, 11, 27] },  // Dec 24-27
+      { start: [2026, 11, 28], end: [2026, 11, 30] },  // Dec 28-30
+      { start: [2026, 11, 31], end: [2027, 0, 3] },    // Dec 31-Jan 3
+      { start: [2027, 0, 4], end: [2027, 0, 6] },      // Jan 4-6
+      { start: [2027, 0, 7], end: [2027, 0, 10] },     // Jan 7-10
+      { start: [2027, 0, 11], end: [2027, 0, 13] },    // Jan 11-13
+      { start: [2027, 0, 14], end: [2027, 0, 15] }     // Jan 14-15
     ];
+
+    const calendarData = [];
+    for (const range of issueRanges) {
+      const startDate = new Date(range.start[0], range.start[1], range.start[2], 12, 0, 0);
+      const endDate = new Date(range.end[0], range.end[1], range.end[2], 12, 0, 0);
+      // Use the start date of the range for calculations (more conservative)
+      const offenseDate = startDate;
+      
+      calendarData.push({
+        start: startDate,
+        end: endDate,
+        firstAppearance: calculateFirstAppearance(offenseDate),
+        appearanceNotice: calculateAppearanceNotice(offenseDate),
+        youthDate: calculateYouthDate(offenseDate),
+        communityCourt: calculateCommunityCourt(offenseDate)
+      });
+    }
 
     function findMatchingRow(dateObj) {
       for (let row of calendarData) {
@@ -411,18 +587,21 @@
         container.innerHTML = `
           <div class="no-match">
             ❌ <strong>No court schedule found for ${searchedDateStr}</strong><br><br>
-            Please select an issue date between <strong>April 27, 2026</strong> and <strong>January 15, 2027</strong>.
+            Please select an issue date between <strong>May 4, 2026</strong> and <strong>January 15, 2027</strong>.
           </div>
         `;
         return;
       }
       container.innerHTML = `
         <table class="info-table">
-          <tr><td>⚖️ First Appearance Court (Adult)</td><td>${row.first}</td></tr>
-          <tr><td>📄 Appearance Notice (Adult)</td><td>${row.adultNotice}</td></tr>
-          <tr><td>🧑‍🦱 Youth FAC & Appearance Notice</td><td>${row.youth}</td></tr>
-          <tr><td>🏛️ Community Court</td><td>${row.community}</td></tr>
+          <tr><td style="background:#e8f0fe;">⚖️ First Appearance Court (Adult)</td><td>${row.firstAppearance}</td></tr>
+          <tr><td style="background:#e8f0fe;">📄 Appearance Notice (Adult)</td><td>${row.appearanceNotice}</td></tr>
+          <tr><td style="background:#e8f0fe;">🧑‍🦱 Youth FAC & Appearance Notice</td><td>${row.youthDate}</td></tr>
+          <tr><td style="background:#e8f0fe;">🏛️ Community Court</td><td>${row.communityCourt}</td></tr>
         </table>
+        <div style="padding: 0.8rem 1.8rem 1.2rem 1.8rem; font-size:0.7rem; background:#f0f4fa; border-top:1px solid #e0e8f0;">
+          ✅ All dates: Weekdays only | No Alberta statutory holidays | No Dec 18 - Jan 4 blackout
+        </div>
       `;
     }
 
@@ -431,26 +610,21 @@
         document.getElementById('dynamicResult').innerHTML = `<div class="no-match">⚖️ Please select an issue date.</div>`;
         return;
       }
-      
-      // Parse the date string directly (YYYY-MM-DD) without timezone conversion
       const parts = dateValue.split('-');
       const year = parseInt(parts[0]);
       const month = parseInt(parts[1]) - 1;
       const day = parseInt(parts[2]);
       const normalized = new Date(year, month, day, 12, 0, 0);
-      
       const matched = findMatchingRow(normalized);
-      const displayStr = dateValue;
-      
-      displayResult(matched, displayStr);
+      displayResult(matched, dateValue);
     }
 
     const dateInput = document.getElementById('searchDate');
     const lookupBtn = document.getElementById('lookupBtn');
     const todayBtn = document.getElementById('todayBtn');
 
-    dateInput.value = "2026-04-28";
-    lookupFromDate("2026-04-28");
+    dateInput.value = "2026-05-15";
+    lookupFromDate("2026-05-15");
 
     lookupBtn.addEventListener('click', () => {
       if (dateInput.value) lookupFromDate(dateInput.value);
